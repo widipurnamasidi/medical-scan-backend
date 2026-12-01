@@ -1,8 +1,8 @@
-import { Request, Response } from "express";
+import { Response } from "express";
 import { v2 as cloudinary } from "cloudinary";
 import { GoogleGenAI } from "@google/genai";
 import initDB from "../database";
-import { TranscriptRow } from "../types/models";
+import { AuthenticatedRequest, TranscriptRow } from "../types/models";
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -13,7 +13,7 @@ cloudinary.config({
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 export const scanHandwriting = async (
-  req: Request,
+  req: AuthenticatedRequest,
   res: Response,
 ): Promise<void> => {
   try {
@@ -88,7 +88,7 @@ export const scanHandwriting = async (
 };
 
 export const getTranscripts = async (
-  req: Request,
+  req: AuthenticatedRequest,
   res: Response,
 ): Promise<void> => {
   try {

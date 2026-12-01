@@ -1,3 +1,5 @@
+import { Request } from "express";
+
 export type UserRole = "admin" | "staff";
 
 export interface UserRow {
@@ -30,6 +32,10 @@ export interface JwtUserPayload {
   id: number;
   email: string;
   role: UserRole;
+}
+
+export interface AuthenticatedRequest extends Request {
+  user?: JwtUserPayload;
 }
 
 export interface UserDTO {

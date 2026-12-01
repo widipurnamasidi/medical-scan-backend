@@ -1,11 +1,11 @@
-import { Request, Response, NextFunction } from "express";
+import { Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-import { JwtUserPayload, UserRole } from "../types/models";
+import { AuthenticatedRequest, JwtUserPayload, UserRole } from "../types/models";
 
 const JWT_SECRET = process.env.JWT_SECRET || "rahasia_inventaris_2026";
 
 export const verifyToken = (
-  req: Request,
+  req: AuthenticatedRequest,
   res: Response,
   next: NextFunction,
 ): void => {
@@ -27,7 +27,11 @@ export const verifyToken = (
 };
 
 export const authorizeRoles = (...allowedRoles: UserRole[]) => {
-  return (req: Request, res: Response, next: NextFunction): void => {
+  return (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ): void => {
     if (!req.user || !allowedRoles.includes(req.user.role)) {
       res.status(403).json({
         message: "Anda tidak memiliki hak akses untuk fitur ini.",

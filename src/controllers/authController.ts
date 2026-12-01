@@ -2,7 +2,12 @@ import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import initDB from "../database";
-import { JwtUserPayload, toUserDTO, UserRow } from "../types/models";
+import {
+  AuthenticatedRequest,
+  JwtUserPayload,
+  toUserDTO,
+  UserRow,
+} from "../types/models";
 
 const JWT_SECRET = process.env.JWT_SECRET || "rahasia_inventaris_2026";
 
@@ -90,6 +95,6 @@ export const login = async (req: Request, res: Response): Promise<void> => {
   }
 };
 
-export const getProfile = (req: Request, res: Response): void => {
+export const getProfile = (req: AuthenticatedRequest, res: Response): void => {
   res.status(200).json({ user: req.user });
 };
