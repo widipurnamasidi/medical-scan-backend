@@ -1,0 +1,39 @@
+import { Request, Response, NextFunction } from "express";
+import jwt from "jsonwebtoken";
+import { JwtUserPayload, UserRole } from "../types/models";
+
+const JWT_SECRET = process.env.JWT_SECRET || "rahasia_inventaris_2026";
+
+export const verifyToken = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): void => {
+  const authHeader = req.headers["authorization"];
+  const token = authHeader && authHeader.split(" ")[1];
+
+  if (!token) {
+    res.status(401).json({ message: "Token autentikasi tidak ditemukan." });
+    return;
+  }
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as JwtUserPayload;
+    req.user = decoded;
+    next();
+  } catch {
+    res.status(403).json({ message: "Token tidak valid atau kedaluwarsa." });
+  }
+};
+
+export const authorizeRoles = (...allowedRoles: UserRole[]) => {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!req.user || !allowedRoles.includes(req.user.role)) {
+      res.status(403).json({
+        message: "Anda tidak memiliki hak akses untuk fitur ini.",
+      });
+      return;
+    }
+    next();
+  };
+};
